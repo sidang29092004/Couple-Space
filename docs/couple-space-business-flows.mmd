@@ -1,0 +1,57 @@
+flowchart TD
+  subgraph REG[Đăng ký và đăng nhập]
+    R1[Nhập email, mật khẩu và tên hiển thị] --> R2{Thông tin hợp lệ và email chưa được sử dụng?}
+    R2 -- Không --> R3[Hiển thị lỗi xác thực]
+    R2 -- Có --> R4[Băm mật khẩu và tạo tài khoản]
+    R4 --> R5[Xác minh email nếu được bật]
+    R5 --> R6[Đăng nhập và tạo phiên bảo mật]
+    L1[Nhập thông tin đăng nhập] --> L2{Thông tin đăng nhập hợp lệ?}
+    L2 -- Không --> L3[Hiển thị lỗi đăng nhập chung và giới hạn tần suất]
+    L2 -- Có --> L4[Tạo phiên bảo mật và tải không gian cặp đôi]
+  end
+  subgraph LINK[Mời và liên kết cặp đôi]
+    C1[Một thành viên tạo lời mời] --> C2[Tạo mã dùng một lần có thời hạn]
+    C2 --> C3[Người nhận đăng nhập và chấp nhận]
+    C3 --> C4{Lời mời hợp lệ và người nhận đủ điều kiện?}
+    C4 -- Không --> C5[Từ chối và đề xuất gửi lời mời mới]
+    C4 -- Có --> C6[Tạo liên kết thành viên trong một giao dịch]
+    C6 --> C7[Thông báo cho cả hai thành viên]
+    C8[Một thành viên yêu cầu hủy liên kết] --> C9[Xác nhận và chấm dứt liên kết thành viên]
+  end
+  subgraph CAL[Lịch và sự kiện dùng chung]
+    E1[Tạo hoặc chỉnh sửa sự kiện] --> E2{Được phép và các trường thông tin hợp lệ?}
+    E2 -- Không --> E3[Từ chối thay đổi]
+    E2 -- Có --> E4[Lưu sự kiện và thông báo cho người kia]
+    E5[Xem lịch] --> E6[Trả về các sự kiện trong phạm vi cặp đôi]
+  end
+  subgraph MEM[Album và kỷ niệm]
+    M1[Tạo album và chọn chế độ hiển thị] --> M2[Tải nội dung lên kho lưu trữ riêng tư]
+    M2 --> M3[Kiểm tra loại, dung lượng và quyền sở hữu]
+    M3 --> M4{Hợp lệ?}
+    M4 -- Không --> M5[Từ chối và xóa nội dung tải lên tạm thời]
+    M4 -- Có --> M6[Lưu siêu dữ liệu nội dung và liên kết album]
+  end
+  subgraph FUND[Giao dịch quỹ chung]
+    F1[Nhập khoản thu hoặc chi] --> F2[Kiểm tra số tiền dương, đơn vị tiền tệ và tư cách thành viên]
+    F2 --> F3{Theo chính sách đã cấu hình, có cần người kia phê duyệt?}
+    F3 -- Có --> F4[Chờ phê duyệt]
+    F4 --> F5{Được phê duyệt?}
+    F5 -- Không --> F6[Đánh dấu bị từ chối; số dư không thay đổi]
+    F5 -- Có --> F7[Ghi bút toán vào sổ quỹ trong một thao tác nguyên tử]
+    F3 -- Không --> F7
+    F7 --> F8[Cập nhật số dư tính toán và thông báo cho cả hai]
+  end
+  subgraph RULES[Quy tắc và xử lý vi phạm]
+    P1[Đề xuất quy tắc theo phiên bản, có thể kèm điều khoản phạt] --> P2[Người kia xem xét đề xuất]
+    P2 --> P3{Cả hai cùng xác nhận phê duyệt đúng phiên bản này?}
+    P3 -- Không --> P4[Giữ bản nháp hoặc chỉnh sửa; chưa áp dụng]
+    P3 -- Có --> P5[Kích hoạt quy tắc]
+    P5 --> P6[Báo cáo vi phạm bị cho là đã xảy ra]
+    P6 --> P7[Người bị phản ánh có thể trả lời; cả hai cùng xem xét bằng chứng]
+    P7 --> P8{Cả hai chấp nhận kết luận và hình thức xử lý?}
+    P8 -- Không --> P9[Đóng vụ việc ở trạng thái tranh chấp hoặc chỉnh sửa; không áp dụng hình phạt]
+    P8 -- Có --> P10[Ghi nhận kết quả đã thống nhất và việc hoàn tất]
+  end
+
+  CYCLE[Theo dõi chu kỳ: mặc định ở chế độ riêng tư; chỉ chia sẻ với người kia khi chủ sở hữu dữ liệu đồng ý rõ ràng và có thể thu hồi sự đồng ý]:::privacy
+  classDef privacy fill:#fce4ec,stroke:#ad1457,color:#222

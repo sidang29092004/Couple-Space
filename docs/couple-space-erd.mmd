@@ -1,0 +1,52 @@
+erDiagram
+  USER ||--o{ COUPLE_MEMBER : joins
+  USER ||--o{ SESSION : has
+  COUPLE ||--|{ COUPLE_MEMBER : contains
+  USER ||--o{ INVITATION : creates
+  COUPLE ||--o{ INVITATION : owns
+  USER ||--o{ CYCLE_LOG : records
+  COUPLE ||--o{ CYCLE_SHARE_CONSENT : governs
+  USER ||--o{ CYCLE_SHARE_CONSENT : grants
+  COUPLE ||--o{ CALENDAR_EVENT : has
+  USER ||--o{ CALENDAR_EVENT : creates
+  COUPLE ||--o{ ALBUM : owns
+  ALBUM ||--o{ MEMORY : contains
+  USER ||--o{ MEMORY : creates
+  COUPLE ||--o| SHARED_FUND : owns
+  SHARED_FUND ||--o{ FUND_TRANSACTION : records
+  USER ||--o{ FUND_TRANSACTION : initiates
+  COUPLE ||--o{ COUPLE_RULE : proposes
+  COUPLE_RULE ||--|{ RULE_APPROVAL : requires
+  USER ||--o{ RULE_APPROVAL : gives
+  COUPLE_RULE ||--o{ VIOLATION : governs
+  USER ||--o{ VIOLATION : reports
+  VIOLATION ||--o| PENALTY_CASE : may_create
+  PENALTY_CASE ||--|{ PENALTY_APPROVAL : requires
+  USER ||--o{ PENALTY_APPROVAL : gives
+  COUPLE ||--o{ CHAT_MESSAGE : contains
+  USER ||--o{ CHAT_MESSAGE : sends
+  USER ||--o{ NOTIFICATION : receives
+  COUPLE ||--o{ BUCKET_ITEM : tracks
+  USER ||--o{ AUDIT_EVENT : performs
+
+  USER { uuid id PK; string email UK; string password_hash; string display_name; date birth_date; datetime created_at; datetime updated_at; datetime deleted_at }
+  SESSION { uuid id PK; uuid user_id FK; datetime created_at; datetime expires_at; datetime revoked_at }
+  COUPLE { uuid id PK; string name; string status; datetime created_at; datetime ended_at }
+  COUPLE_MEMBER { uuid couple_id PK,FK; uuid user_id PK,FK; string role; datetime joined_at; datetime left_at }
+  INVITATION { uuid id PK; uuid couple_id FK; uuid created_by_id FK; string token_hash UK; datetime expires_at; datetime accepted_at; datetime declined_at; datetime revoked_at; string status }
+  CYCLE_LOG { uuid id PK; uuid user_id FK; date start_date; date end_date; string note_encrypted; datetime created_at }
+  CYCLE_SHARE_CONSENT { uuid id PK; uuid user_id FK; uuid couple_id FK; boolean enabled; datetime changed_at; datetime revoked_at }
+  CALENDAR_EVENT { uuid id PK; uuid couple_id FK; uuid created_by FK; string title; datetime starts_at; datetime ends_at; string visibility; string status }
+  ALBUM { uuid id PK; uuid couple_id FK; string title; string visibility; datetime created_at }
+  MEMORY { uuid id PK; uuid album_id FK; uuid created_by FK; string caption; string media_key; datetime captured_at }
+  SHARED_FUND { uuid id PK; uuid couple_id FK; string currency; bigint balance_minor; datetime created_at }
+  FUND_TRANSACTION { uuid id PK; uuid fund_id FK; uuid created_by FK; string type; bigint amount_minor; string status; string description; datetime created_at }
+  COUPLE_RULE { uuid id PK; uuid couple_id FK; uuid proposed_by FK; string text; string status; int version; datetime proposed_at; datetime effective_at }
+  RULE_APPROVAL { uuid rule_id PK,FK; uuid user_id PK,FK; string decision; datetime decided_at }
+  VIOLATION { uuid id PK; uuid rule_id FK; uuid reported_by FK; uuid subject_user_id FK; string description; string status; datetime created_at }
+  PENALTY_CASE { uuid id PK; uuid violation_id FK; string proposal; string status; datetime created_at }
+  PENALTY_APPROVAL { uuid penalty_case_id PK,FK; uuid user_id PK,FK; string decision; datetime decided_at }
+  CHAT_MESSAGE { uuid id PK; uuid couple_id FK; uuid sender_id FK; string body; datetime sent_at; datetime deleted_at }
+  NOTIFICATION { uuid id PK; uuid user_id FK; string type; string payload_json; datetime read_at; datetime created_at }
+  BUCKET_ITEM { uuid id PK; uuid couple_id FK; uuid created_by FK; string title; string status; datetime completed_at }
+  AUDIT_EVENT { uuid id PK; uuid actor_id FK; uuid couple_id FK; string action; string target_type; uuid target_id; datetime created_at }
