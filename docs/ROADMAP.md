@@ -6,14 +6,14 @@ Các module có thể được chia qua nhiều mốc. M1 và M2 cùng tạo th�
 
 ## Trạng thái hiện tại
 
-| Mốc                          | Giai đoạn sản phẩm     | Trạng thái      | Ghi chú                                                                                                                           |
-| ---------------------------- | ---------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| M0 — Nền tảng kỹ thuật       | Nền tảng               | Hoàn thành      | Frontend/backend khởi động và build được; Prisma kết nối PostgreSQL local, migration cơ sở đã áp dụng; lint đã chạy thành công.   |
-| M1 — Tài khoản và ghép đôi   | Giai đoạn 1 — MVP      | Hoàn thành      | Luồng tài khoản, lời mời hai thành viên, quyền truy cập và hủy liên kết đã được nghiệm thu với E2E trên dữ liệu PostgreSQL local. |
-| M2 — MVP không gian chung    | Giai đoạn 1 — MVP      | Hoàn thành      | Migration đã áp dụng; dashboard, ghi nhớ/nhật ký, lịch, album, quyền riêng tư và thao tác responsive đạt 42/42 E2E.               |
-| M3 — Mở rộng                 | Giai đoạn 2 — Mở rộng  | Đang triển khai | CARE01–CARE03 đã triển khai và nghiệm thu; các chức năng Love Care còn lại, DATE/FUND/FUN/BUCK và STAT01–STAT05 vẫn còn.          |
-| M4 — Nâng cao                | Giai đoạn 3 — Nâng cao | Chưa bắt đầu    | Chat, trợ lý AI, nguyên tắc chung, hình phạt vui/thử thách, tự động hóa và báo cáo.                                               |
-| M5 — Hoàn thiện và phát hành | Công việc xuyên suốt   | Chưa bắt đầu    | Hoàn thiện bảo mật, dữ liệu, chất lượng và vận hành phát hành.                                                                    |
+| Mốc                          | Giai đoạn sản phẩm     | Trạng thái      | Ghi chú                                                                                                                                        |
+| ---------------------------- | ---------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0 — Nền tảng kỹ thuật       | Nền tảng               | Hoàn thành      | Frontend/backend khởi động và build được; Prisma kết nối PostgreSQL local, migration cơ sở đã áp dụng; lint đã chạy thành công.                |
+| M1 — Tài khoản và ghép đôi   | Giai đoạn 1 — MVP      | Hoàn thành      | Luồng tài khoản, lời mời hai thành viên, quyền truy cập và hủy liên kết đã được nghiệm thu với E2E trên dữ liệu PostgreSQL local.              |
+| M2 — MVP không gian chung    | Giai đoạn 1 — MVP      | Hoàn thành      | Migration đã áp dụng; dashboard, ghi nhớ/nhật ký, lịch, album, quyền riêng tư và thao tác responsive đạt 42/42 E2E.                            |
+| M3 — Mở rộng                 | Giai đoạn 2 — Mở rộng  | Đang triển khai | CARE01–CARE03 đã nghiệm thu; DATE01–DATE16, FUND01–FUND12, BUCK01–BUCK11 và FUN01–FUN09 đã có migration/API/UI, responsive đã rà; còn CARE, STAT và phần mở rộng M3. |
+| M4 — Nâng cao                | Giai đoạn 3 — Nâng cao | Chưa bắt đầu    | Chat, trợ lý AI, nguyên tắc chung, hình phạt vui/thử thách, tự động hóa và báo cáo.                                                            |
+| M5 — Hoàn thiện và phát hành | Công việc xuyên suốt   | Chưa bắt đầu    | Hoàn thiện bảo mật, dữ liệu, chất lượng và vận hành phát hành.                                                                                 |
 
 ## Đối chiếu 16 module với các mốc
 
@@ -105,6 +105,29 @@ xem lịch sử chu kỳ. Mỗi bản ghi thuộc chủ tài khoản, ngày đư
 PostgreSQL và API lấy quyền sở hữu từ session. Giao diện desktop/mobile đã được
 kiểm tra; E2E xác nhận ngày hợp lệ, từ chối ngày sai, quyền xem giữa hai tài
 khoản, cập nhật và xóa bản ghi. M3 vẫn đang triển khai các phần còn lại.
+
+**Thứ tự triển khai tiếp theo:** hoàn thiện các CARE còn lại và Thống kê cơ bản
+(STAT01–STAT05); sau đó xử lý các phần mở rộng M3 của hồ sơ, dashboard, ghi nhớ
+và album đã nêu trong bảng đối chiếu. Mỗi lát cắt gồm schema/migration khi cần,
+API, giao diện responsive, kiểm tra quyền và cập nhật tài liệu. Không triển khai
+M4 trong mốc này.
+
+**Lát cắt đã kiểm tra responsive — DATE01–DATE16, FUND01–FUND12, BUCK01–BUCK11:**
+đã có schema/migration, API và giao diện desktop/mobile; ảnh chụp 1440 px và 390 px
+xác nhận không tràn trang. DATE dùng địa điểm cặp đôi tự lưu, lọc, đánh giá và lập
+kế hoạch; chưa cấu hình nhà cung cấp tìm kiếm/bản đồ bên ngoài. FUND là sổ nội bộ,
+giao dịch bất biến được điều chỉnh bằng bút toán đảo, phần chia chi phí rõ theo
+thành viên và lịch nhắc chỉ bật sau đồng thuận hai bên. Bucket List lưu minh chứng
+riêng tư, cấp huy hiệu một lần và tính thử thách 7/30 ngày. Dữ liệu mẫu cho cặp test
+đã được nạp; kiểm tra service xác nhận số dư, trạng thái lịch nhắc, mục hoàn thành,
+ảnh và huy hiệu. Build frontend/backend và lint đã qua.
+
+**Lát cắt FUN01–FUN09 đã triển khai và kiểm tra:** hồ sơ cung hoàng đạo lấy ngày
+sinh của người kia chỉ khi họ bật chia sẻ; quiz, tarot, câu hỏi và vòng quay chạy
+trên trang, không lưu lượt chơi. Thử thách vui được giới hạn theo cặp, có tạo, hoàn
+thành, khôi phục/lưu trữ và dữ liệu mẫu. Migration đã áp dụng; smoke UI xác nhận
+profile/consent, ba thử thách mẫu, rút bài, câu hỏi, vòng quay và quiz hai lượt. Ảnh
+desktop/mobile 1440/390 px không tràn trang; thanh điều hướng và biểu mẫu phù hợp.
 
 **Tiêu chí hoàn thành:**
 

@@ -1,5 +1,5 @@
 export type ContentVisibility = 'PRIVATE' | 'SHARED'
-export type MemoryKind = 'PREFERENCE' | 'NOTE' | 'JOURNAL'
+export type MemoryKind = 'PREFERENCE' | 'NOTE' | 'JOURNAL' | 'WISHLIST'
 export type CalendarEventKind =
   | 'ANNIVERSARY'
   | 'MONTHLY_ANNIVERSARY'

@@ -190,7 +190,39 @@ và xem lịch sử theo tài khoản chủ sở hữu. Ngày được mã hóa 
 `CYCLE_DATA_ENCRYPTION_KEY`. Các mục còn lại của M3 được theo dõi trong
 [ROADMAP.md](docs/ROADMAP.md), cùng tài liệu [API.md](docs/API.md) và
 [DATABASE.md](docs/DATABASE.md) để biết phạm vi và cấu hình.
-nb
+
+Lát cắt DATE01–DATE16 cung cấp danh sách địa điểm do cặp đôi tự lưu, lọc theo
+loại hình/khu vực/ngân sách/khoảng cách, gợi ý từ đánh giá và lịch sử, lưu địa
+điểm, đánh giá và lập kế hoạch hẹn hò. Tìm kiếm toàn internet và bản đồ nhúng
+chưa được cấu hình; liên kết OpenStreetMap cần tọa độ do người dùng nhập.
+
+Lát cắt FUND01–FUND12 cung cấp quỹ mục tiêu, sổ thu/chi nội bộ, chia khoản chi,
+thống kê theo thời gian, biểu đồ và lịch nhắc đóng góp cần cả hai thành viên
+đồng ý. Giao dịch được giữ nguyên trong lịch sử; sửa sai bằng bút toán đảo.
+Quỹ không giữ hoặc chuyển tiền thật. Dữ liệu mẫu cho cặp tài khoản test có thể
+được thêm bằng `npm exec --workspace backend -- tsx
+src/scripts/seed-fund-demo.ts <email-a> <email-b>` từ thư mục gốc repository.
+
+Lát cắt BUCK01–BUCK11 có danh sách mục tiêu chung, phân loại/tìm kiếm, lưu trữ
+mục chưa hoàn thành, ảnh minh chứng riêng tư, thử thách 7/30 ngày, huy hiệu mốc
+và thống kê tiến độ. Dữ liệu mẫu có thể được thêm bằng
+`npm exec --workspace backend -- tsx src/scripts/seed-bucket-list-demo.ts
+<email-a> <email-b>` từ thư mục gốc repository.
+
+Lát cắt FUN01–FUN09 có cung hoàng đạo và gợi ý trong ngày, tương hợp giải trí,
+tarot, quiz hai lượt trên cùng thiết bị, câu hỏi trò chuyện, vòng quay hoạt động
+và thử thách lưu trong không gian cặp đôi. Ngày sinh của người kia chỉ dùng khi
+họ đã bật chia sẻ trong Hồ sơ; câu trả lời quiz và lượt chơi không được lưu.
+Thêm thử thách mẫu bằng `npm exec --workspace backend -- tsx
+src/scripts/seed-fun-demo.ts <email-a> <email-b>`.
+
+Thống kê STAT01–STAT05 đọc dữ liệu của cặp đang hoạt động qua `GET /statistics`;
+không tạo bản sao hoặc tính ảnh trong album riêng tư. Trang `/statistics` mở từ
+tổng quan không gian và liên kết mỗi chỉ số về module nguồn.
+
+Module Ghi nhớ hỗ trợ wishlist qua loại `WISHLIST`; mỗi mục vẫn có quyền riêng tư
+riêng. Bộ lọc theo từ khóa, người tạo và danh mục chạy sau khi API áp dụng quyền
+xem của thành viên hiện tại.
 
 ## Tài liệu
 

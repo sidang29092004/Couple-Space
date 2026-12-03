@@ -25,6 +25,7 @@ const kindLabels: Record<MemoryKind, string> = {
   PREFERENCE: 'Sở thích',
   NOTE: 'Ghi chú',
   JOURNAL: 'Nhật ký',
+  WISHLIST: 'Wishlist',
 }
 
 const fieldClass =
@@ -34,6 +35,9 @@ export function MemoriesPage() {
   const { user } = useAuth()
   const [memories, setMemories] = useState<MemoryEntry[]>([])
   const [kindFilter, setKindFilter] = useState<MemoryKind | 'ALL'>('ALL')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [authorFilter, setAuthorFilter] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
   const [kind, setKind] = useState<MemoryKind>('NOTE')
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('')
@@ -185,17 +189,26 @@ export function MemoriesPage() {
     }
   }
 
-  const visibleMemories =
-    kindFilter === 'ALL'
-      ? memories
-      : memories.filter((item) => item.kind === kindFilter)
+  const visibleMemories = memories.filter((item) => {
+    const matchesKind = kindFilter === 'ALL' || item.kind === kindFilter
+    const query = searchTerm.trim().toLocaleLowerCase()
+    const matchesSearch =
+      !query ||
+      item.title.toLocaleLowerCase().includes(query) ||
+      item.content.toLocaleLowerCase().includes(query)
+    const matchesAuthor = !authorFilter || item.createdBy.id === authorFilter
+    const matchesCategory = !categoryFilter || item.category === categoryFilter
+    return matchesKind && matchesSearch && matchesAuthor && matchesCategory
+  })
+  const availableAuthors = [...new Map(memories.map((item) => [item.createdBy.id, item.createdBy])).values()]
+  const availableCategories = [...new Set(memories.flatMap((item) => item.category ? [item.category] : []))].sort((a, b) => a.localeCompare(b, 'vi'))
 
   return (
     <AppShell>
       <div className="mb-8 max-w-2xl">
         <p className="text-sm font-medium text-[#a54763]">Điều mình muốn nhớ</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-          Ghi nhớ & nhật ký
+          Ghi nhớ, wishlist & nhật ký
         </h1>
         <p className="mt-3 text-sm leading-6 text-[#806e70] sm:text-base">
           Lưu sở thích, những điều quan trọng và câu chuyện của riêng bạn. Mỗi
@@ -365,11 +378,31 @@ export function MemoriesPage() {
           </section>
 
           <section className="min-w-0">
+            <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="block text-xs font-semibold text-[#806e70]" htmlFor="memory-search">
+                Từ khóa
+                <input className={`${fieldClass} text-sm`} id="memory-search" onChange={(event) => setSearchTerm(event.target.value)} placeholder="Tìm trong tiêu đề, nội dung" type="search" value={searchTerm} />
+              </label>
+              <label className="block text-xs font-semibold text-[#806e70]" htmlFor="memory-author-filter">
+                Người tạo
+                <select className={`${fieldClass} text-sm`} id="memory-author-filter" onChange={(event) => setAuthorFilter(event.target.value)} value={authorFilter}>
+                  <option value="">Tất cả người tạo</option>
+                  {availableAuthors.map((author) => <option key={author.id} value={author.id}>{author.id === user?.id ? 'Tôi' : author.displayName}</option>)}
+                </select>
+              </label>
+              <label className="block text-xs font-semibold text-[#806e70] sm:col-span-2 lg:col-span-1" htmlFor="memory-category-filter">
+                Danh mục
+                <select className={`${fieldClass} text-sm`} id="memory-category-filter" onChange={(event) => setCategoryFilter(event.target.value)} value={categoryFilter}>
+                  <option value="">Tất cả danh mục</option>
+                  {availableCategories.map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+            </div>
             <div
               className="mb-4 flex gap-2 overflow-x-auto pb-1"
               aria-label="Lọc ghi nhớ"
             >
-              {(['ALL', 'PREFERENCE', 'NOTE', 'JOURNAL'] as const).map(
+              {(['ALL', 'PREFERENCE', 'NOTE', 'JOURNAL', 'WISHLIST'] as const).map(
                 (value) => {
                   const label = value === 'ALL' ? 'Tất cả' : kindLabels[value]
                   return (

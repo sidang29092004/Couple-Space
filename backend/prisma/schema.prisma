@@ -35,6 +35,7 @@ enum MemoryKind {
   PREFERENCE
   NOTE
   JOURNAL
+  WISHLIST
 
   @@map("memory_kind")
 }
@@ -56,40 +57,131 @@ enum CalendarEventKind {
   @@map("calendar_event_kind")
 }
 
+enum DatePlaceCategory {
+  CAFE
+  RESTAURANT
+  ENTERTAINMENT
+  CINEMA
+  TRAVEL
+  OTHER
+
+  @@map("date_place_category")
+}
+
+enum DatePlanStatus {
+  PLANNED
+  COMPLETED
+  CANCELLED
+
+  @@map("date_plan_status")
+}
+
+enum FundTransactionType {
+  CONTRIBUTION
+  EXPENSE
+
+  @@map("fund_transaction_type")
+}
+
+enum FundReminderFrequency {
+  WEEKLY
+  MONTHLY
+
+  @@map("fund_reminder_frequency")
+}
+
+enum BucketCategory {
+  TRAVEL
+  FOOD
+  LEARNING
+  EXPERIENCE
+  OTHER
+
+  @@map("bucket_category")
+}
+
+enum BucketItemStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+
+  @@map("bucket_item_status")
+}
+
+enum BucketChallengeStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+
+  @@map("bucket_challenge_status")
+}
+
+enum FunChallengeStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+
+  @@map("fun_challenge_status")
+}
+
 model User {
-  id                 String              @id @default(uuid()) @db.Uuid
-  email              String              @unique @db.VarChar(254)
-  passwordHash       String              @map("password_hash") @db.VarChar(255)
-  displayName        String              @map("display_name") @db.VarChar(80)
-  birthDate          DateTime?           @map("birth_date") @db.Date
-  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt          DateTime?           @map("deleted_at") @db.Timestamptz(6)
-  memberships        CoupleMember[]
-  invitations        Invitation[]        @relation("InvitationCreator")
-  sessions           Session[]
-  memories           MemoryEntry[]
-  calendarEvents     CalendarEvent[]
-  albums             Album[]
-  photos             Photo[]
-  loveCareCycles     LoveCareCycle[]
-  idempotencyRecords IdempotencyRecord[]
+  id                      String                    @id @default(uuid()) @db.Uuid
+  email                   String                    @unique @db.VarChar(254)
+  passwordHash            String                    @map("password_hash") @db.VarChar(255)
+  displayName             String                    @map("display_name") @db.VarChar(80)
+  birthDate               DateTime?                 @map("birth_date") @db.Date
+  createdAt               DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt               DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  memberships             CoupleMember[]
+  invitations             Invitation[]              @relation("InvitationCreator")
+  sessions                Session[]
+  memories                MemoryEntry[]
+  calendarEvents          CalendarEvent[]
+  albums                  Album[]
+  photos                  Photo[]
+  loveCareCycles          LoveCareCycle[]
+  loveCareNotes           LoveCareDailyNote[]
+  loveCareSettings        LoveCareSettings?
+  idempotencyRecords      IdempotencyRecord[]
+  createdDatePlaces       DatePlace[]               @relation("DatePlaceCreator")
+  datePlaceSaves          DatePlaceSave[]
+  datePlaceReviews        DatePlaceReview[]         @relation("DatePlaceReviewer")
+  createdDatePlans        DatePlan[]                @relation("DatePlanCreator")
+  createdFunds            LoveFund[]                @relation("FundCreator")
+  fundTransactions        FundTransaction[]         @relation("FundTransactionCreator")
+  fundReversals           FundTransactionReversal[] @relation("FundReversalCreator")
+  fundSchedules           FundReminderSchedule[]    @relation("FundScheduleCreator")
+  fundAgreements          FundReminderAgreement[]
+  createdBucketLists      BucketList[]              @relation("BucketListCreator")
+  createdBucketItems      BucketItem[]              @relation("BucketItemCreator")
+  completedBucketItems    BucketItem[]              @relation("BucketItemCompleter")
+  uploadedBucketEvidence  BucketEvidence[]          @relation("BucketEvidenceUploader")
+  createdBucketChallenges BucketChallenge[]         @relation("BucketChallengeCreator")
+  createdFunChallenges    FunChallenge[]            @relation("FunChallengeCreator")
+  completedFunChallenges  FunChallenge[]            @relation("FunChallengeCompleter")
 
   @@map("users")
 }
 
 model Couple {
-  id                    String          @id @default(uuid()) @db.Uuid
-  name                  String          @db.VarChar(80)
-  relationshipStartDate DateTime?       @map("relationship_start_date") @db.Date
-  status                CoupleStatus    @default(ACTIVE)
-  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  endedAt               DateTime?       @map("ended_at") @db.Timestamptz(6)
+  id                    String            @id @default(uuid()) @db.Uuid
+  name                  String            @db.VarChar(80)
+  relationshipStartDate DateTime?         @map("relationship_start_date") @db.Date
+  status                CoupleStatus      @default(ACTIVE)
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  endedAt               DateTime?         @map("ended_at") @db.Timestamptz(6)
   members               CoupleMember[]
   invitations           Invitation[]
   memories              MemoryEntry[]
   calendarEvents        CalendarEvent[]
   albums                Album[]
+  datePlaces            DatePlace[]
+  datePlans             DatePlan[]
+  loveFunds             LoveFund[]
+  bucketList            BucketList?
+  bucketChallenges      BucketChallenge[]
+  funChallenges         FunChallenge[]
 
   @@map("couples")
 }
@@ -236,6 +328,7 @@ model IdempotencyRecord {
 model LoveCareCycle {
   id                   String   @id @default(uuid()) @db.Uuid
   ownerId              String   @map("owner_id") @db.Uuid
+  isDemo               Boolean  @default(false) @map("is_demo")
   periodStartEncrypted Bytes    @map("period_start_encrypted")
   periodEndEncrypted   Bytes?   @map("period_end_encrypted")
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -244,4 +337,302 @@ model LoveCareCycle {
 
   @@index([ownerId, createdAt])
   @@map("love_care_cycles")
+}
+
+model LoveCareDailyNote {
+  id              String   @id @default(uuid()) @db.Uuid
+  ownerId         String   @map("owner_id") @db.Uuid
+  isDemo          Boolean  @default(false) @map("is_demo")
+  dateLookupHash  Bytes    @map("date_lookup_hash")
+  monthLookupHash Bytes    @map("month_lookup_hash")
+  dataEncrypted   Bytes    @map("data_encrypted")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner           User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, dateLookupHash])
+  @@index([ownerId, monthLookupHash])
+  @@map("love_care_daily_notes")
+}
+
+model LoveCareSettings {
+  ownerId            String   @id @map("owner_id") @db.Uuid
+  shareSummary       Boolean  @default(false) @map("share_summary")
+  reminderEnabled    Boolean  @default(false) @map("reminder_enabled")
+  reminderDaysBefore Int      @default(1) @map("reminder_days_before")
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner              User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("love_care_settings")
+}
+
+model DatePlace {
+  id           String            @id @default(uuid()) @db.Uuid
+  coupleId     String            @map("couple_id") @db.Uuid
+  createdById  String            @map("created_by_id") @db.Uuid
+  name         String            @db.VarChar(120)
+  category     DatePlaceCategory
+  area         String            @db.VarChar(120)
+  address      String?           @db.VarChar(250)
+  description  String?           @db.VarChar(1000)
+  minBudgetVnd Int?              @map("min_budget_vnd")
+  maxBudgetVnd Int?              @map("max_budget_vnd")
+  latitude     Decimal?          @db.Decimal(9, 6)
+  longitude    Decimal?          @db.Decimal(9, 6)
+  archivedAt   DateTime?         @map("archived_at") @db.Timestamptz(6)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  couple       Couple            @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  createdBy    User              @relation("DatePlaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  saves        DatePlaceSave[]
+  reviews      DatePlaceReview[]
+  plans        DatePlan[]
+
+  @@index([coupleId, archivedAt, category, area])
+  @@map("date_places")
+}
+
+model DatePlaceSave {
+  placeId String    @map("place_id") @db.Uuid
+  userId  String    @map("user_id") @db.Uuid
+  savedAt DateTime  @default(now()) @map("saved_at") @db.Timestamptz(6)
+  place   DatePlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([placeId, userId])
+  @@index([userId, savedAt])
+  @@map("date_place_saves")
+}
+
+model DatePlaceReview {
+  id          String    @id @default(uuid()) @db.Uuid
+  placeId     String    @map("place_id") @db.Uuid
+  createdById String    @map("created_by_id") @db.Uuid
+  rating      Int
+  comment     String?   @db.VarChar(1000)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  place       DatePlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  createdBy   User      @relation("DatePlaceReviewer", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@unique([placeId, createdById])
+  @@index([placeId, rating])
+  @@map("date_place_reviews")
+}
+
+model DatePlan {
+  id          String         @id @default(uuid()) @db.Uuid
+  coupleId    String         @map("couple_id") @db.Uuid
+  createdById String         @map("created_by_id") @db.Uuid
+  placeId     String?        @map("place_id") @db.Uuid
+  title       String         @db.VarChar(120)
+  scheduledAt DateTime       @map("scheduled_at") @db.Timestamptz(6)
+  budgetVnd   Int?           @map("budget_vnd")
+  notes       String?        @db.VarChar(1000)
+  status      DatePlanStatus @default(PLANNED)
+  completedAt DateTime?      @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  couple      Couple         @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  createdBy   User           @relation("DatePlanCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  place       DatePlace?     @relation(fields: [placeId], references: [id], onDelete: SetNull)
+
+  @@index([coupleId, status, scheduledAt])
+  @@index([placeId])
+  @@map("date_plans")
+}
+
+model LoveFund {
+  id           String                 @id @default(uuid()) @db.Uuid
+  coupleId     String                 @map("couple_id") @db.Uuid
+  createdById  String                 @map("created_by_id") @db.Uuid
+  name         String                 @db.VarChar(100)
+  description  String?                @db.VarChar(500)
+  targetVnd    Int?                   @map("target_vnd")
+  deadline     DateTime?              @db.Date
+  archivedAt   DateTime?              @map("archived_at") @db.Timestamptz(6)
+  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  couple       Couple                 @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  createdBy    User                   @relation("FundCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  transactions FundTransaction[]
+  schedules    FundReminderSchedule[]
+
+  @@index([coupleId, archivedAt, createdAt])
+  @@map("love_funds")
+}
+
+model FundTransaction {
+  id                String                   @id @default(uuid()) @db.Uuid
+  fundId            String                   @map("fund_id") @db.Uuid
+  createdById       String                   @map("created_by_id") @db.Uuid
+  type              FundTransactionType
+  amountVnd         Int                      @map("amount_vnd")
+  category          String?                  @db.VarChar(40)
+  description       String?                  @db.VarChar(300)
+  occurredAt        DateTime                 @map("occurred_at") @db.Timestamptz(6)
+  memberOneShareVnd Int?                     @map("member_one_share_vnd")
+  memberTwoShareVnd Int?                     @map("member_two_share_vnd")
+  createdAt         DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  fund              LoveFund                 @relation(fields: [fundId], references: [id], onDelete: Restrict)
+  createdBy         User                     @relation("FundTransactionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  reversal          FundTransactionReversal?
+
+  @@index([fundId, occurredAt])
+  @@index([createdById, occurredAt])
+  @@map("fund_transactions")
+}
+
+model FundTransactionReversal {
+  id            String          @id @default(uuid()) @db.Uuid
+  transactionId String          @unique @map("transaction_id") @db.Uuid
+  createdById   String          @map("created_by_id") @db.Uuid
+  reason        String          @db.VarChar(300)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  transaction   FundTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  createdBy     User            @relation("FundReversalCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([createdById, createdAt])
+  @@map("fund_transaction_reversals")
+}
+
+model FundReminderSchedule {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  fundId               String                  @map("fund_id") @db.Uuid
+  createdById          String                  @map("created_by_id") @db.Uuid
+  version              Int
+  amountVnd            Int                     @map("amount_vnd")
+  frequency            FundReminderFrequency
+  weekday              Int?
+  dayOfMonth           Int?                    @map("day_of_month")
+  startsOn             DateTime                @map("starts_on") @db.Date
+  minutesAfterMidnight Int                     @default(540) @map("minutes_after_midnight")
+  createdAt            DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  fund                 LoveFund                @relation(fields: [fundId], references: [id], onDelete: Restrict)
+  createdBy            User                    @relation("FundScheduleCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  agreements           FundReminderAgreement[]
+
+  @@unique([fundId, version])
+  @@index([fundId, version])
+  @@map("fund_reminder_schedules")
+}
+
+model FundReminderAgreement {
+  scheduleId String               @map("schedule_id") @db.Uuid
+  userId     String               @map("user_id") @db.Uuid
+  agreedAt   DateTime             @default(now()) @map("agreed_at") @db.Timestamptz(6)
+  schedule   FundReminderSchedule @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([scheduleId, userId])
+  @@index([userId, agreedAt])
+  @@map("fund_reminder_agreements")
+}
+
+model BucketList {
+  id          String             @id @default(uuid()) @db.Uuid
+  coupleId    String             @unique @map("couple_id") @db.Uuid
+  createdById String             @map("created_by_id") @db.Uuid
+  name        String             @db.VarChar(100)
+  description String?            @db.VarChar(500)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  couple      Couple             @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  createdBy   User               @relation("BucketListCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items       BucketItem[]
+  challenges  BucketChallenge[]
+  badges      BucketBadgeAward[]
+
+  @@map("bucket_lists")
+}
+
+model BucketItem {
+  id            String           @id @default(uuid()) @db.Uuid
+  listId        String           @map("list_id") @db.Uuid
+  createdById   String           @map("created_by_id") @db.Uuid
+  completedById String?          @map("completed_by_id") @db.Uuid
+  title         String           @db.VarChar(120)
+  description   String?          @db.VarChar(1000)
+  category      BucketCategory   @default(EXPERIENCE)
+  status        BucketItemStatus @default(ACTIVE)
+  completedAt   DateTime?        @map("completed_at") @db.Timestamptz(6)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  list          BucketList       @relation(fields: [listId], references: [id], onDelete: Restrict)
+  createdBy     User             @relation("BucketItemCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  completedBy   User?            @relation("BucketItemCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+  evidence      BucketEvidence[]
+
+  @@index([listId, status, category, createdAt])
+  @@index([listId, completedAt])
+  @@map("bucket_items")
+}
+
+model BucketEvidence {
+  id           String     @id @default(uuid()) @db.Uuid
+  itemId       String     @map("item_id") @db.Uuid
+  uploadedById String     @map("uploaded_by_id") @db.Uuid
+  filename     String     @db.VarChar(255)
+  mimeType     String     @map("mime_type") @db.VarChar(40)
+  byteSize     Int        @map("byte_size")
+  data         Bytes
+  caption      String?    @db.VarChar(300)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  item         BucketItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  uploadedBy   User       @relation("BucketEvidenceUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([itemId, createdAt])
+  @@map("bucket_evidence")
+}
+
+model BucketChallenge {
+  id                String                @id @default(uuid()) @db.Uuid
+  listId            String                @map("list_id") @db.Uuid
+  coupleId          String                @map("couple_id") @db.Uuid
+  createdById       String                @map("created_by_id") @db.Uuid
+  title             String                @db.VarChar(120)
+  durationDays      Int                   @map("duration_days")
+  targetCompletions Int                   @default(1) @map("target_completions")
+  startsOn          DateTime              @map("starts_on") @db.Date
+  status            BucketChallengeStatus @default(ACTIVE)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  list              BucketList            @relation(fields: [listId], references: [id], onDelete: Restrict)
+  couple            Couple                @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  createdBy         User                  @relation("BucketChallengeCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([listId, status, startsOn])
+  @@map("bucket_challenges")
+}
+
+model BucketBadgeAward {
+  id        String     @id @default(uuid()) @db.Uuid
+  listId    String     @map("list_id") @db.Uuid
+  code      String     @db.VarChar(40)
+  milestone Int
+  awardedAt DateTime   @default(now()) @map("awarded_at") @db.Timestamptz(6)
+  list      BucketList @relation(fields: [listId], references: [id], onDelete: Restrict)
+
+  @@unique([listId, code])
+  @@index([listId, awardedAt])
+  @@map("bucket_badge_awards")
+}
+
+model FunChallenge {
+  id            String             @id @default(uuid()) @db.Uuid
+  coupleId      String             @map("couple_id") @db.Uuid
+  createdById   String             @map("created_by_id") @db.Uuid
+  completedById String?            @map("completed_by_id") @db.Uuid
+  title         String             @db.VarChar(120)
+  description   String?            @db.VarChar(500)
+  status        FunChallengeStatus @default(ACTIVE)
+  completedAt   DateTime?          @map("completed_at") @db.Timestamptz(6)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  couple        Couple             @relation(fields: [coupleId], references: [id], onDelete: Restrict)
+  createdBy     User               @relation("FunChallengeCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  completedBy   User?              @relation("FunChallengeCompleter", fields: [completedById], references: [id], onDelete: Restrict)
+
+  @@index([coupleId, status, createdAt])
+  @@map("fun_challenges")
 }

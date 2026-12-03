@@ -24,7 +24,12 @@ export class SharedSpaceController {
     response.json({
       memories: await this.memoriesService.list(
         request.auth!.userId,
-        request.query.kind,
+        {
+          kind: request.query.kind,
+          search: request.query.search,
+          authorId: request.query.authorId,
+          category: request.query.category,
+        },
       ),
     })
   }

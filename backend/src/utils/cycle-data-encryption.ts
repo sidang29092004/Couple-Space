@@ -6,7 +6,7 @@ const version = 1
 const ivLength = 12
 const authTagLength = 16
 
-export function encryptCycleDate(value: string): Uint8Array<ArrayBuffer> {
+export function encryptCycleData(value: string): Uint8Array<ArrayBuffer> {
   const iv = randomBytes(ivLength)
   const cipher = createCipheriv('aes-256-gcm', env.cycleDataEncryptionKey, iv)
   const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()])
@@ -15,13 +15,23 @@ export function encryptCycleDate(value: string): Uint8Array<ArrayBuffer> {
   )
 }
 
+export function encryptCycleDate(value: string): Uint8Array<ArrayBuffer> {
+  return encryptCycleData(value)
+}
+
 export function cycleIdempotencyHmacKey(): Buffer {
   return createHmac('sha256', env.cycleDataEncryptionKey)
     .update('couple-space:love-care:idempotency:v1')
     .digest()
 }
 
-export function decryptCycleDate(value: Uint8Array): string {
+export function cycleDataLookupHash(scope: 'date' | 'month', value: string): Buffer {
+  return createHmac('sha256', env.cycleDataEncryptionKey)
+    .update(`couple-space:love-care:${scope}:v1:${value}`)
+    .digest()
+}
+
+export function decryptCycleData(value: Uint8Array): string {
   const encrypted = Buffer.from(value)
   if (encrypted.byteLength < 1 + ivLength + authTagLength || encrypted[0] !== version) {
     throw corruptedCycleDataError()
@@ -45,6 +55,10 @@ export function decryptCycleDate(value: Uint8Array): string {
   } catch {
     throw corruptedCycleDataError()
   }
+}
+
+export function decryptCycleDate(value: Uint8Array): string {
+  return decryptCycleData(value)
 }
 
 function corruptedCycleDataError(): AppError {

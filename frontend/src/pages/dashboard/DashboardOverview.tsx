@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Bell,
+  BarChart3,
   CalendarDays,
   Heart,
   Images,
@@ -174,6 +175,20 @@ export function DashboardOverview() {
           </Link>
         </article>
       </div>
+
+      <Link
+        className="flex min-h-16 items-center justify-between gap-4 rounded-[1.5rem] border border-[#f0e5e0] bg-white px-5 py-4 transition hover:border-[#dfbdc5] hover:shadow-sm sm:px-6"
+        to="/statistics"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#fff4f1] text-[#a54763]"><BarChart3 aria-hidden="true" size={18} /></span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Thống kê hành trình</span>
+            <span className="mt-1 block text-xs leading-5 text-[#806e70]">Ngày bên nhau, buổi hẹn, địa điểm, ảnh chung và mục tiêu.</span>
+          </span>
+        </span>
+        <span aria-hidden="true" className="shrink-0 text-lg text-[#a54763]">→</span>
+      </Link>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
         <section className="rounded-[1.5rem] border border-[#f0e5e0] bg-white p-5 sm:p-6">

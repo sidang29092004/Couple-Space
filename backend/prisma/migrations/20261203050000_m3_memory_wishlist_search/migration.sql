@@ -1,0 +1,1 @@
+ALTER TYPE "memory_kind" ADD VALUE 'WISHLIST';

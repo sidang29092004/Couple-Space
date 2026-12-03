@@ -122,6 +122,7 @@ key và cùng body sẽ trả lại bản ghi đã tạo; dùng lại key với 
 | Method  | Path                            | Mô tả                                                                                                                          |
 | ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `GET`   | `/dashboard`                    | Trả thông tin hai thành viên, số ngày bên nhau, kỷ niệm gần nhất, sự kiện sắp tới và ảnh yêu thích mà người dùng có quyền xem. |
+| `GET`   | `/statistics`                   | Trả STAT01–STAT05 từ dữ liệu của cặp đang hoạt động: số ngày bên nhau, buổi hẹn hoàn thành, địa điểm trong buổi hẹn đã hoàn thành, ảnh trong album chung và mục tiêu hoàn thành. |
 | `PATCH` | `/couples/me/relationship-date` | Đặt hoặc xóa ngày bắt đầu yêu; ngày không được ở tương lai.                                                                    |
 | `GET`   | `/profile/me/privacy`           | Trả trạng thái chia sẻ ngày sinh của tài khoản đang đăng nhập.                                                                 |
 | `PATCH` | `/profile/me/privacy`           | Nhận `{ "birthdayShared": true }` để bật hoặc `false` để thu hồi chia sẻ ngày sinh. Mặc định là `false`.                       |
@@ -139,10 +140,14 @@ chỉ để xem; người dùng có thể thêm một sự kiện riêng để g
 
 | Method   | Path                                       | Mô tả                                                           |
 | -------- | ------------------------------------------ | --------------------------------------------------------------- |
-| `GET`    | `/memories?kind=PREFERENCE\|NOTE\|JOURNAL` | Liệt kê các mục người dùng có quyền xem; `kind` không bắt buộc. |
+| `GET`    | `/memories?kind=PREFERENCE\|NOTE\|JOURNAL\|WISHLIST&search=&authorId=&category=` | Liệt kê các mục người dùng có quyền xem; hỗ trợ lọc loại, từ khóa tiêu đề/nội dung, người tạo và danh mục. |
 | `POST`   | `/memories`                                | Tạo sở thích, ghi chú hoặc nhật ký.                             |
 | `PATCH`  | `/memories/:memoryId`                      | Cập nhật mục người dùng có quyền xem.                           |
 | `DELETE` | `/memories/:memoryId`                      | Người tạo xóa mục của mình; trả `204`.                          |
+
+`WISHLIST` là mục mong muốn cá nhân/chung; quyền xem tiếp tục theo `PRIVATE` hoặc
+`SHARED` của từng mục. Các bộ lọc chỉ chạy trong không gian cặp đôi và sau khi
+áp dụng quyền xem, nên không thể tìm ra ghi chú riêng của thành viên còn lại.
 
 Body tạo/cập nhật nhận `kind`, `title` (tối đa 120 ký tự), `category` (40),
 `content` (5.000) và `visibility`. Body tạo thiếu `visibility` sẽ thành `PRIVATE`.
@@ -183,6 +188,103 @@ Backend kiểm tra loại ảnh và chữ ký nội dung trước khi ghi dữ l
 được lưu trong PostgreSQL ở mốc M2; giới hạn 5 MB mỗi ảnh. Ảnh riêng tư không có
 URL công khai và endpoint nội dung luôn yêu cầu session.
 
+## Địa điểm và hẹn hò — M3 (DATE01–DATE16)
+
+Các endpoint yêu cầu session và thành viên của một cặp đôi đang hoạt động. Bộ
+sưu tập địa điểm do hai thành viên thêm thủ công; khi chưa cấu hình nhà cung cấp
+địa điểm bên ngoài, API không tìm dữ liệu trên toàn internet. Bộ lọc khu vực,
+loại hình và ngân sách chạy trên địa điểm đã lưu. Tọa độ tùy chọn bật khoảng
+cách và liên kết OpenStreetMap.
+
+| Method   | Path                            | Mô tả                                                                                                                   |
+| -------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/dates/places`                 | Liệt kê địa điểm; lọc bằng `category`, `area`, `maxBudgetVnd`, `savedOnly`, `latitude`, `longitude` và `maxDistanceKm`. |
+| `POST`   | `/dates/places`                 | Thêm địa điểm thủ công; yêu cầu `Idempotency-Key` UUID.                                                                 |
+| `PATCH`  | `/dates/places/:placeId`        | Người tạo cập nhật địa điểm của mình.                                                                                   |
+| `DELETE` | `/dates/places/:placeId`        | Người tạo lưu trữ địa điểm; không xóa lịch sử hẹn hoặc đánh giá.                                                        |
+| `GET`    | `/dates/places/saved`           | Liệt kê địa điểm mà tài khoản hiện tại đã lưu.                                                                          |
+| `PUT`    | `/dates/places/:placeId/saved`  | Lưu địa điểm cho tài khoản hiện tại; thao tác có thể gửi lặp an toàn.                                                   |
+| `DELETE` | `/dates/places/:placeId/saved`  | Bỏ lưu địa điểm của tài khoản hiện tại; trả `204`.                                                                      |
+| `PUT`    | `/dates/places/:placeId/review` | Tạo/cập nhật đánh giá của tài khoản hiện tại; nhận `rating` từ 1 đến 5 và `comment`.                                    |
+| `GET`    | `/dates/places/recommendations` | Xếp gợi ý theo đánh giá cá nhân, lượt lưu và lịch hẹn đã hoàn thành.                                                    |
+| `GET`    | `/dates/places/random`          | Chọn ngẫu nhiên địa điểm đang hoạt động, có thể dùng cùng bộ lọc của danh sách.                                         |
+| `GET`    | `/dates/plans`                  | Liệt kê kế hoạch; lọc theo `status` (`PLANNED`, `COMPLETED`, `CANCELLED`).                                              |
+| `GET`    | `/dates/history`                | Liệt kê buổi hẹn đã hoàn thành.                                                                                         |
+| `POST`   | `/dates/plans`                  | Tạo kế hoạch; yêu cầu `Idempotency-Key` UUID.                                                                           |
+| `PATCH`  | `/dates/plans/:planId`          | Cập nhật kế hoạch hoặc trạng thái.                                                                                      |
+| `DELETE` | `/dates/plans/:planId`          | Người tạo xóa kế hoạch chưa hoàn thành; kế hoạch đã hoàn thành được giữ trong lịch sử.                                  |
+
+Địa điểm nhận `name`, `category` (`CAFE`, `RESTAURANT`, `ENTERTAINMENT`,
+`CINEMA`, `TRAVEL`, `OTHER`), `area`, `address`, `description`,
+`minBudgetVnd`, `maxBudgetVnd`, `latitude` và `longitude`. Ngân sách là số
+nguyên VND; tọa độ phải được gửi đủ cả hai giá trị. Đánh giá thuộc về người gửi
+và có thể được người đó cập nhật. Lưu địa điểm cũng là cài đặt riêng của từng
+thành viên. Kế hoạch và địa điểm được giới hạn theo cặp hiện tại; người tạo có
+thể lưu trữ địa điểm nhưng dữ liệu đánh giá và kế hoạch đã hoàn thành vẫn được
+giữ lại.
+
+Kế hoạch nhận `title`, `scheduledAt` (ISO 8601), `placeId` tùy chọn, `budgetVnd`
+và `notes`. Mọi thành viên của cặp có thể cập nhật trạng thái; chỉ người tạo có
+thể xóa kế hoạch chưa hoàn thành. API không xử lý thanh toán hay đặt chỗ.
+
+## Quỹ chung — M3 (FUND01–FUND12)
+
+Mọi endpoint yêu cầu session và thành viên của cặp đôi đang hoạt động. Backend
+lấy `coupleId`, người ghi giao dịch và người đề xuất lịch từ session; không nhận
+quyền hạn hoặc danh tính thành viên từ body. Đây là sổ nội bộ, không giữ hay
+chuyển tiền thật.
+
+| Method  | Path                                                      | Mô tả                                                                                                                                                  |
+| ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`   | `/funds`                                                  | Liệt kê quỹ đang hoạt động cùng số dư và tiến độ mục tiêu.                                                                                             |
+| `POST`  | `/funds`                                                  | Tạo quỹ; nhận `name`, `description`, `targetVnd`, `deadline`; cần `Idempotency-Key` UUID.                                                              |
+| `GET`   | `/funds/:fundId?from=YYYY-MM-DD&to=YYYY-MM-DD`            | Trả tổng quỹ, thành viên, lịch sử trong khoảng, thống kê, biểu đồ theo tháng, cơ cấu chi và lịch nhắc hiện hành. Mặc định thống kê sáu tháng gần nhất. |
+| `PATCH` | `/funds/:fundId`                                          | Cập nhật tên, mô tả hoặc mục tiêu; không sửa giao dịch.                                                                                                |
+| `POST`  | `/funds/:fundId/transactions`                             | Ghi khoản đóng góp hoặc chi; cần `Idempotency-Key` UUID. Người tạo bản ghi được lấy từ session.                                                        |
+| `POST`  | `/funds/transactions/:transactionId/reversal`             | Đảo toàn bộ giao dịch bằng một bút toán mới có lý do; thao tác lặp không tạo bút toán trùng.                                                           |
+| `POST`  | `/funds/:fundId/reminder-schedules`                       | Đề xuất phiên bản lịch nhắc mới; cần `Idempotency-Key` UUID và người tạo được ghi nhận đồng ý.                                                         |
+| `PUT`   | `/funds/:fundId/reminder-schedules/:scheduleId/agreement` | Ghi nhận đồng ý của thành viên hiện tại cho đúng phiên bản lịch. Gửi lặp an toàn; chỉ bật lịch khi đủ hai người đồng ý.                                |
+
+Giao dịch nhận `type` (`CONTRIBUTION` hoặc `EXPENSE`), `amountVnd`, `category`
+(`DINING`, `TRAVEL`, `DATE`, `BILLS`, `OTHER`), `description` và `occurredAt`
+(ISO 8601). Khoản chi bắt buộc có `myShareVnd` và `partnerShareVnd`, hai phần
+phải cộng đúng bằng `amountVnd`. Khoản đóng góp gắn với tài khoản đã đăng nhập.
+Các số tiền VND là số nguyên dương; phần chia có thể bằng 0. Giao dịch gốc không
+có endpoint sửa/xóa; bút toán đảo được lưu riêng và giữ nguyên lịch sử.
+
+Lịch nhắc nhận `amountVnd`, `frequency` (`WEEKLY` hoặc `MONTHLY`), `weekday`
+(0–6) hoặc `dayOfMonth` (1–28), `startsOn` và `minutesAfterMidnight` (0–1439).
+Người đề xuất đồng ý ngay khi tạo; thành viên còn lại xác nhận qua endpoint
+agreement. API trả ngày/giờ nhắc kế tiếp theo giờ địa phương khi cả hai đã đồng
+ý. Hiện nhắc được hiển thị trong trang quỹ khi mở ứng dụng; chưa gửi push, email
+hay thông báo nền.
+
+## Bucket List — M3 (BUCK01–BUCK11)
+
+Các endpoint yêu cầu session và cặp đôi đang hoạt động. Mỗi cặp có một danh sách
+chung; `GET` trả `bucketList: null` nếu danh sách chưa được tạo. Backend tự lấy
+`coupleId`, người tạo và người hoàn thành từ session.
+
+| Method | Path | Mô tả |
+| ------ | ---- | ----- |
+| `GET` | `/bucket-list?search=&category=&status=` | Trả danh sách, thống kê, thử thách và huy hiệu; lọc mục tiêu theo từ khóa, danh mục hoặc trạng thái. |
+| `POST` | `/bucket-list` | Tạo danh sách; nhận `name`, `description`; cần `Idempotency-Key` UUID. Mỗi cặp có một danh sách. |
+| `PATCH` | `/bucket-list` | Sửa tên hoặc mô tả danh sách. |
+| `POST` | `/bucket-list/items` | Thêm mục tiêu với `title`, `description`, `category`; cần `Idempotency-Key` UUID. |
+| `PATCH` | `/bucket-list/items/:itemId` | Sửa mục tiêu hoặc đặt `status` thành `COMPLETED`/`ACTIVE`; hoàn thành ghi người và thời điểm. |
+| `DELETE` | `/bucket-list/items/:itemId` | Lưu trữ mục chưa hoàn thành; không xóa cứng. Có thể xem và khôi phục bằng bộ lọc `status=ARCHIVED`. |
+| `POST` | `/bucket-list/items/:itemId/evidence` | Thêm ảnh minh chứng cho mục đã hoàn thành; cần `Idempotency-Key` UUID. |
+| `GET` | `/bucket-list/items/:itemId/evidence/:evidenceId/content` | Trả ảnh qua session và membership check; `Cache-Control: private, no-store`. |
+| `DELETE` | `/bucket-list/items/:itemId/evidence/:evidenceId` | Người tải ảnh lên xóa ảnh của mình. |
+| `POST` | `/bucket-list/challenges` | Tạo thử thách `durationDays` 7 hoặc 30, `targetCompletions`, `startsOn`; cần `Idempotency-Key` UUID. |
+| `PATCH` | `/bucket-list/challenges/:challengeId` | Chuyển trạng thái `ACTIVE`, `COMPLETED` hoặc `CANCELLED`; chỉ hoàn tất khi đạt mục tiêu. |
+
+Danh mục mục tiêu gồm `TRAVEL`, `FOOD`, `LEARNING`, `EXPERIENCE` và `OTHER`.
+Ảnh hỗ trợ JPEG, PNG, WebP, tối đa 5 MB; backend kiểm tra chữ ký tệp và lưu
+`BYTEA`, không trả dữ liệu ảnh trong danh sách JSON. Huy hiệu được cấp một lần ở
+các mốc 5, 10, 25 và 50 mục tiêu đã hoàn thành. Tiến độ thử thách đếm mục tiêu
+hoàn thành trong ngày bắt đầu và thời lượng đã chọn.
+
 ## Love Care — M3 (CARE01–CARE03)
 
 Các endpoint này yêu cầu session đăng nhập và chỉ trả dữ liệu do chính tài khoản
@@ -205,3 +307,20 @@ không thể giải mã.
 
 Phạm vi hiện tại gồm ghi ngày bắt đầu, ngày kết thúc và xem lịch sử. Các endpoint
 này chưa cung cấp quyền chia sẻ hay dự đoán chu kỳ.
+
+## Cung hoàng đạo và giải trí — M3 (FUN01–FUN09)
+
+Các trò chơi chạy trên trang, không gửi câu trả lời quiz hay lượt rút tarot lên backend.
+Ngày sinh của người dùng hiện tại chỉ trả cho chính họ. Ngày sinh của người kia chỉ
+được trả khi thành viên đó đã bật chia sẻ ngày sinh trong Hồ sơ.
+
+| Method  | Path                     | Mô tả                                                                                         |
+| ------- | ------------------------ | --------------------------------------------------------------------------------------------- |
+| `GET`   | `/fun/profile`           | Trả ngày sinh của tài khoản hiện tại và thông tin cung của người kia khi họ đã bật chia sẻ.   |
+| `GET`   | `/fun/challenges`        | Liệt kê thử thách vui trong không gian cặp đôi hiện tại.                                      |
+| `POST`  | `/fun/challenges`        | Tạo thử thách với `title`, `description`; yêu cầu `Idempotency-Key` UUID.                    |
+| `PATCH` | `/fun/challenges/:id`    | Chuyển trạng thái `ACTIVE`, `COMPLETED` hoặc `CANCELLED`; người thao tác lấy từ session.      |
+
+Quiz chỉ giữ đáp án tạm trong trang hiện tại; tarot, horoscope, câu hỏi và vòng quay
+dùng bộ nội dung có sẵn. Các nội dung chiêm tinh/tarot được trình bày để giải trí, không
+phải dự đoán chắc chắn.

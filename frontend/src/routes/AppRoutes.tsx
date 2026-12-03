@@ -12,12 +12,17 @@ import { AuthProvider } from '../contexts/AuthContext'
 import { useAuth } from '../contexts/use-auth'
 import { AuthPage } from '../pages/auth/AuthPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
+import { DatesPage } from '../pages/dates/DatesPage'
+import { FundPage } from '../pages/fund/FundPage'
+import { FunPage } from '../pages/fun/FunPage'
+import { BucketListPage } from '../pages/bucket-list/BucketListPage'
 import { AlbumsPage } from '../pages/albums/AlbumsPage'
 import { CalendarPage } from '../pages/calendar/CalendarPage'
 import { InvitationPage } from '../pages/couple/InvitationPage'
 import { LoveCarePage } from '../pages/love-care/LoveCarePage'
 import { MemoriesPage } from '../pages/memories/MemoriesPage'
 import { ProfilePage } from '../pages/profile/ProfilePage'
+import { StatisticsPage } from '../pages/statistics/StatisticsPage'
 
 function RequireAuth() {
   const { user, isLoading } = useAuth()
@@ -64,9 +69,14 @@ export function AppRoutes() {
             <Route element={<DashboardPage />} path="/dashboard" />
             <Route element={<MemoriesPage />} path="/memories" />
             <Route element={<CalendarPage />} path="/calendar" />
+            <Route element={<DatesPage />} path="/dates" />
+            <Route element={<FundPage />} path="/funds" />
+            <Route element={<FunPage />} path="/fun" />
+            <Route element={<BucketListPage />} path="/bucket-list" />
             <Route element={<AlbumsPage />} path="/albums" />
             <Route element={<ProfilePage />} path="/profile" />
             <Route element={<LoveCarePage />} path="/love-care" />
+            <Route element={<StatisticsPage />} path="/statistics" />
             <Route element={<InvitationPage />} path="/invite/:token" />
           </Route>
           <Route element={<Navigate replace to="/" />} path="*" />

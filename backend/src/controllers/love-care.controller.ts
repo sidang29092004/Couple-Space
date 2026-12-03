@@ -2,8 +2,12 @@ import type { RequestHandler } from 'express'
 import { parseIdempotencyKey } from '../services/idempotency.service.js'
 import { LoveCareService } from '../services/love-care.service.js'
 import {
+  parseCareMonth,
+  parseCareNoteId,
   parseCreateCycleInput,
+  parseLoveCareSettingsInput,
   parseCycleEndInput,
+  parseUpsertCareNoteInput,
 } from '../validators/love-care.validators.js'
 
 export class LoveCareController {
@@ -39,5 +43,52 @@ export class LoveCareController {
       String(request.params.cycleId ?? ''),
     )
     response.status(204).end()
+  }
+
+  insights: RequestHandler = async (request, response) => {
+    response.json({ insights: await this.loveCareService.insights(request.auth!.userId) })
+  }
+
+  notes: RequestHandler = async (request, response) => {
+    response.json({
+      notes: await this.loveCareService.getNotes(
+        request.auth!.userId,
+        parseCareMonth(request.query.month),
+      ),
+    })
+  }
+
+  upsertNote: RequestHandler = async (request, response) => {
+    response.json({
+      note: await this.loveCareService.upsertNote(
+        request.auth!.userId,
+        parseUpsertCareNoteInput(request.body),
+      ),
+    })
+  }
+
+  removeNote: RequestHandler = async (request, response) => {
+    await this.loveCareService.removeNote(
+      request.auth!.userId,
+      parseCareNoteId(request.params.noteId),
+    )
+    response.status(204).end()
+  }
+
+  settings: RequestHandler = async (request, response) => {
+    response.json({ settings: await this.loveCareService.getSettings(request.auth!.userId) })
+  }
+
+  updateSettings: RequestHandler = async (request, response) => {
+    response.json({
+      settings: await this.loveCareService.updateSettings(
+        request.auth!.userId,
+        parseLoveCareSettingsInput(request.body),
+      ),
+    })
+  }
+
+  sharedSummary: RequestHandler = async (request, response) => {
+    response.json(await this.loveCareService.getSharedSummary(request.auth!.userId))
   }
 }

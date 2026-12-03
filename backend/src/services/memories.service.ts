@@ -1,4 +1,5 @@
 import type { MemoryKind } from '../generated/prisma/enums.js'
+import type { Prisma } from '../generated/prisma/client.js'
 import { getPrismaClient } from '../models/prisma-client.js'
 import { AppError } from '../utils/app-error.js'
 import { createIdempotently } from './idempotency.service.js'
@@ -11,7 +12,7 @@ import {
   visibleToUser,
 } from './shared-space-access.js'
 
-const memoryKinds: MemoryKind[] = ['PREFERENCE', 'NOTE', 'JOURNAL']
+const memoryKinds: MemoryKind[] = ['PREFERENCE', 'NOTE', 'JOURNAL', 'WISHLIST']
 
 function parseKind(value: unknown, defaultValue: MemoryKind = 'NOTE'): MemoryKind {
   if (value === undefined) return defaultValue
@@ -22,13 +23,32 @@ function parseKind(value: unknown, defaultValue: MemoryKind = 'NOTE'): MemoryKin
 }
 
 export class MemoriesService {
-  async list(userId: string, requestedKind?: unknown) {
+  async list(
+    userId: string,
+    filters: { kind?: unknown; search?: unknown; authorId?: unknown; category?: unknown } = {},
+  ) {
     const coupleId = await getActiveCouple(userId)
-    const kind = requestedKind === undefined ? undefined : parseKind(requestedKind)
+    const kind = filters.kind === undefined ? undefined : parseKind(filters.kind)
+    const search = parseText(filters.search, 'Từ khóa', 120)
+    const category = parseText(filters.category, 'Danh mục', 40)
+    const authorId = filters.authorId === undefined || filters.authorId === ''
+      ? undefined
+      : assertUuid(typeof filters.authorId === 'string' ? filters.authorId : '', 'thành viên')
+    const conditions: Prisma.MemoryEntryWhereInput[] = [visibleToUser(userId)]
+    if (search) {
+      conditions.push({
+        OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { content: { contains: search, mode: 'insensitive' } },
+        ],
+      })
+    }
+    if (category) conditions.push({ category: { contains: category, mode: 'insensitive' } })
+    if (authorId) conditions.push({ createdById: authorId })
     return getPrismaClient().memoryEntry.findMany({
       where: {
         coupleId,
-        ...visibleToUser(userId),
+        AND: conditions,
         ...(kind ? { kind } : {}),
       },
       orderBy: [{ updatedAt: 'desc' }],
