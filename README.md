@@ -231,3 +231,39 @@ xem của thành viên hiện tại.
 - [Lộ trình triển khai](docs/ROADMAP.md)
 - [API](docs/API.md)
 - [Database](docs/DATABASE.md)
+
+## Triển khai tự động từ GitHub (Render)
+
+Repository đã cấu hình sẵn [render.yaml](render.yaml) để triển khai frontend và
+backend chung một domain (giúp cookie đăng nhập hoạt động ổn định trên cả di động)
+và tự động cập nhật mỗi khi push lên nhánh `main`:
+
+1. Đăng nhập [Render](https://render.com) bằng GitHub → chọn **New +** →
+   **Blueprint** → chọn repository `Couple-Space`.
+2. Khi được hỏi biến `CYCLE_DATA_ENCRYPTION_KEY`, tạo khóa 32-byte base64 bằng
+   Node.js rồi dán vào (nhớ lưu dự phòng an toàn):
+
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   ```
+
+3. Render sẽ tự tạo PostgreSQL, build `frontend` + `backend`, chạy `prisma migrate
+deploy` khi khởi động và bật tự động deploy cho các lần `git push` tiếp theo.
+
+## Triển khai tự động từ GitHub (Render)
+
+Repository đã cấu hình sẵn [render.yaml](render.yaml) để triển khai frontend và
+backend chung một domain (giúp cookie đăng nhập hoạt động ổn định trên cả di động)
+và tự động cập nhật mỗi khi push lên nhánh `main`:
+
+1. Đăng nhập [Render](https://render.com) bằng GitHub → chọn **New +** →
+   **Blueprint** → chọn repository `Couple-Space`.
+2. Khi được hỏi biến `CYCLE_DATA_ENCRYPTION_KEY`, tạo khóa 32-byte base64 bằng
+   Node.js rồi dán vào (nhớ lưu dự phòng an toàn):
+
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   ```
+
+3. Render sẽ tự tạo PostgreSQL, build `frontend` + `backend`, chạy `prisma migrate
+   deploy` khi khởi động và bật tự động deploy cho các lần `git push` tiếp theo.

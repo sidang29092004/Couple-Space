@@ -7,12 +7,18 @@
     "frontend",
     "backend"
   ],
+  "engines": {
+    "node": ">=24.11.0"
+  },
   "scripts": {
     "dev:frontend": "npm run dev --workspace frontend",
     "dev:backend": "npm run dev --workspace backend",
     "test:e2e": "npm exec --workspace backend -- tsx ../e2e/runner.ts",
+    "build": "npm run build:frontend && npm run build:backend",
     "build:frontend": "npm run build --workspace frontend",
     "build:backend": "npm run build --workspace backend",
+    "start": "npm run start --workspace backend",
+    "start:prod": "npm run db:deploy --workspace backend && npm run start --workspace backend",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
